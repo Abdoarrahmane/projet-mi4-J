@@ -6,7 +6,7 @@
 #define TAILLE_LIGNE 256
 #define ENTETE "year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose"
 
-/* Servent uniquement a indiquer le fichier et la ligne dans les messages d'erreur */
+/* Servent a indiquer le fichier et la ligne dans les messages d'erreur */
 char* nomFichier = NULL;
 int numeroLigne = 0;
 
