@@ -3,78 +3,89 @@
 #include "common.h"
 
 /* Affiche l'erreur et quitte (pas besoin de liberer la memoire ici) */
-void fatal_error(const char *message)
+void erreurFatale(char* message)
 {
-    fprintf(stderr, "\n[ERREUR] %s\n", message);
-    exit(EXIT_FAILURE);
+    printf("\n[ERREUR] %s\n", message);
+    exit(1);
 }
 
-uint8_t compute_age(uint16_t year, uint16_t birth_year)
+unsigned char calculerAge(unsigned short annee, unsigned short anneeNaissance)
 {
     int age;
 
-    /* birth_year = 0 (0000 dans le fichier) veut dire "non renseigne" */
-    if (birth_year == 0 || birth_year > year) {
-        return AGE_UNKNOWN;
+    /* anneeNaissance = 0 veut dire "non renseigne" ;
+       une naissance apres l'accident est impossible */
+    if (anneeNaissance == 0 || anneeNaissance > annee) {
+        return AGE_INCONNU;
     }
-    age = year - birth_year;
-    if (age > MAX_AGE) {
-        return AGE_UNKNOWN;
+    age = annee - anneeNaissance;
+    if (age > AGE_MAX) {
+        return AGE_INCONNU;
     }
-    return (uint8_t)age;
+    return (unsigned char)age;
 }
 
-const char *user_type_label(uint8_t user_type)
+char* libelleUsager(unsigned char typeUsager)
 {
-    if (user_type == USER_DRIVER) {
+    if (typeUsager == USAGER_CONDUCTEUR) {
         return "Conducteur";
     }
-    if (user_type == USER_PASSENGER) {
+    if (typeUsager == USAGER_PASSAGER) {
         return "Passager";
     }
-    if (user_type == USER_PEDESTRIAN) {
+    if (typeUsager == USAGER_PIETON) {
         return "Pieton";
     }
     return "Usager inconnu";
 }
 
-const char *gender_label(uint8_t gender)
+char* libelleGenre(unsigned char genre)
 {
-    if (gender == GENDER_MALE) {
+    if (genre == GENRE_MASCULIN) {
         return "Homme";
     }
-    if (gender == GENDER_FEMALE) {
+    if (genre == GENRE_FEMININ) {
         return "Femme";
     }
     return "Genre non releve";
 }
 
-const char *severity_label(uint8_t severity)
+char* libelleGravite(unsigned char gravite)
 {
-    if (severity == SEVERITY_UNHURT) {
+    if (gravite == GRAVITE_INDEMNE) {
         return "Indemne";
     }
-    if (severity == SEVERITY_KILLED) {
+    if (gravite == GRAVITE_TUE) {
         return "Tue";
     }
-    if (severity == SEVERITY_SERIOUS) {
+    if (gravite == GRAVITE_GRAVE) {
         return "Blesse grave";
     }
-    if (severity == SEVERITY_LIGHT) {
+    if (gravite == GRAVITE_LEGER) {
         return "Blesse leger";
     }
     return "Gravite non renseignee";
 }
 
-const char *purpose_label(uint8_t purpose)
+char* libelleTrajet(unsigned char trajet)
 {
-    switch (purpose) {
-        case 0:  return "Non renseigne";
-        case 1:  return "Domicile - travail";
-        case 2:  return "Domicile - ecole";
-        case 3:  return "Courses";
-        case 4:  return "Deplacement professionnel";
-        case 5:  return "Loisirs";
-        default: return "Autre";
+    if (trajet == 0) {
+        return "Non renseigne";
     }
+    if (trajet == 1) {
+        return "Domicile - travail";
+    }
+    if (trajet == 2) {
+        return "Domicile - ecole";
+    }
+    if (trajet == 3) {
+        return "Courses";
+    }
+    if (trajet == 4) {
+        return "Deplacement professionnel";
+    }
+    if (trajet == 5) {
+        return "Loisirs";
+    }
+    return "Autre";
 }
