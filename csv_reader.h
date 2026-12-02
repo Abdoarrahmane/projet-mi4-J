@@ -1,30 +1,31 @@
-#ifndef CSV_READER_H
-#define CSV_READER_H
+#ifndef CSV_H
+#define CSV_H
 
 #include <stdio.h>
-#include <stdint.h>
-#include "common.h"
 
-/* Une ligne du fichier = une victime d'un accident */
-typedef struct {
-    uint16_t year;
-    uint32_t collision_id;
-    char vehicle_id[VEHICLE_ID_SIZE];
-    uint8_t location;
-    uint8_t user_type;
-    uint8_t severity;
-    uint8_t gender;
-    uint16_t birth_year;
-    uint8_t purpose;
-} CsvRow;
+#define ANNEE_MIN 2005
+#define ANNEE_MAX 2024
 
-/* Ouvre le fichier et verifie la ligne d'en-tete.
-   Arrete le programme avec un message explicite en cas de probleme. */
-FILE *csv_open(const char *path);
+/* Une ligne du fichier CSV = une victime.
+   On choisit les plus petits types possibles pour economiser la memoire. */
+typedef struct
+{
+    unsigned short annee;           /* year           */
+    unsigned int idAccident;        /* collision_id   */
+    char idVehicule[4];             /* vehicle_id : 3 caracteres + '\0' */
+    unsigned char place;            /* location       */
+    unsigned char typeUsager;       /* user_type      : 0 = inconnu, 1 conducteur, 2 passager, 3 pieton */
+    unsigned char gravite;          /* severity       : 0 = inconnu, 1 indemne, 2 tue, 3 grave, 4 leger */
+    unsigned char genre;            /* gender         : 0 = inconnu, 1 masculin, 2 feminin */
+    unsigned short anneeNaissance;  /* birth_year     */
+    unsigned char trajet;           /* purpose        : 0 = non renseigne */
+} Ligne;
 
-/* Lit la ligne suivante (une seule ligne en memoire a la fois).
-   Renvoie 1 si une ligne a ete lue dans *row, 0 si on est a la fin du fichier.
-   Arrete le programme si la ligne est invalide. */
-int csv_read_row(FILE *file, CsvRow *row);
+/* Ouvre le fichier et verifie l'en-tete. Arrete le programme en cas de probleme. */
+FILE* ouvrirCsv(char* nom);
+
+/* Lit la ligne suivante dans *l.
+   Retourne 1 si une ligne a ete lue, 0 si on est a la fin du fichier. */
+int lireLigne(FILE* f, Ligne* l);
 
 #endif
