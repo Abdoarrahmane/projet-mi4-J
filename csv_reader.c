@@ -1,207 +1,98 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
-#include "csv_reader.h"
+#include "csv.h"
 
-#define LINE_SIZE 256
-#define NB_FIELDS 9
+#define TAILLE_LIGNE 256
+#define ENTETE "year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose"
 
-static const char EXPECTED_HEADER[] =
-    "year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose";
+/* Servent uniquement a indiquer le fichier et la ligne dans les messages d'erreur */
+char* nomFichier = NULL;
+int numeroLigne = 0;
 
-/* Variables du module : elles servent a donner le numero de ligne dans les erreurs */
-static const char *file_name = NULL;
-static unsigned long line_number = 0;
-static unsigned long data_rows = 0;
-
-/* Arrete le programme avec un message qui indique le fichier et la ligne */
-static void line_error(const char *problem)
+/* Affiche une erreur (avec fichier et ligne) puis arrete le programme */
+void erreurLigne(char* message)
 {
-    char message[300];
-
-    snprintf(message, sizeof(message), "fichier \"%s\", ligne %lu : %s",
-             file_name, line_number, problem);
-    fatal_error(message);
+    printf("Erreur dans \"%s\", ligne %d : %s\n", nomFichier, numeroLigne, message);
+    exit(1);
 }
 
-/* Enleve le '\n' (et le '\r' des fichiers Windows) a la fin de la ligne */
-static void remove_newline(char *line)
+FILE* ouvrirCsv(char* nom)
 {
-    size_t length = strlen(line);
+    FILE* f;
+    char texte[TAILLE_LIGNE];
 
-    if (length > 0 && line[length - 1] == '\n') {
-        line[length - 1] = '\0';
-        length--;
+    nomFichier = nom;
+
+    f = fopen(nom, "r");
+    if (f == NULL) {
+        printf("Erreur : impossible d'ouvrir le fichier \"%s\"\n", nom);
+        exit(1);
     }
-    if (length > 0 && line[length - 1] == '\r') {
-        line[length - 1] = '\0';
+
+    /* La premiere ligne est l'en-tete */
+    if (fgets(texte, TAILLE_LIGNE, f) == NULL) {
+        printf("Erreur : le fichier \"%s\" est vide\n", nom);
+        exit(1);
     }
+    numeroLigne = 1;
+
+    /* On compare seulement le debut : le '\n' final est ignore */
+    if (strncmp(texte, ENTETE, strlen(ENTETE)) != 0) {
+        erreurLigne("en-tete invalide");
+    }
+    return f;
 }
 
-/* Convertit un champ en nombre (uniquement des chiffres, valeur <= max).
-   Si le champ est invalide, le programme s'arrete. */
-static unsigned long read_number(const char *text, unsigned long max, const char *column)
+int lireLigne(FILE* f, Ligne* l)
 {
-    unsigned long result = 0;
-    char problem[80];
-    int i;
+    char texte[TAILLE_LIGNE];
+    char idVehicule[4];
+    int annee, idAccident, place, typeUsager, gravite, genre, naissance, trajet;
 
-    snprintf(problem, sizeof(problem), "colonne %s invalide", column);
-
-    if (text[0] == '\0') {
-        line_error(problem);            /* champ vide */
-    }
-    for (i = 0; text[i] != '\0'; i++) {
-        if (text[i] < '0' || text[i] > '9') {
-            line_error(problem);        /* pas un chiffre */
+    /* On lit une ligne, en sautant les lignes vides */
+    do {
+        if (fgets(texte, TAILLE_LIGNE, f) == NULL) {
+            return 0;                       /* fin du fichier */
         }
-        result = result * 10 + (unsigned long)(text[i] - '0');
-        if (result > max) {
-            line_error(problem);        /* trop grand */
-        }
-    }
-    return result;
-}
+        numeroLigne++;
+    } while (texte[0] == '\n' || texte[0] == '\r');
 
-/* Coupe la ligne en 9 champs : chaque ';' est remplace par '\0'
-   et fields[i] pointe sur le debut du champ i. */
-static void split_fields(char *line, char *fields[])
-{
-    int count = 1;
-    int i;
-
-    fields[0] = line;
-    for (i = 0; line[i] != '\0'; i++) {
-        if (line[i] == ';') {
-            if (count == NB_FIELDS) {
-                line_error("trop de colonnes (9 attendues)");
-            }
-            line[i] = '\0';
-            fields[count] = &line[i + 1];
-            count++;
-        }
-    }
-    if (count != NB_FIELDS) {
-        line_error("pas assez de colonnes (9 attendues)");
-    }
-}
-
-FILE *csv_open(const char *path)
-{
-    FILE *file;
-    char line[LINE_SIZE];
-    char *header;
-
-    file_name = path;
-    line_number = 0;
-    data_rows = 0;
-
-    file = fopen(path, "r");
-    if (file == NULL) {
-        fatal_error("impossible d'ouvrir le fichier de donnees");
+    /* sscanf = comme scanf, mais on lit dans un texte au lieu du clavier.
+       Il retourne le nombre de valeurs lues : on en attend 9. */
+    if (sscanf(texte, "%d;%d;%3[^;];%d;%d;%d;%d;%d;%d",
+               &annee, &idAccident, idVehicule, &place, &typeUsager,
+               &gravite, &genre, &naissance, &trajet) != 9) {
+        erreurLigne("ligne mal formee (9 colonnes attendues)");
     }
 
-    /* Premiere ligne = en-tete */
-    if (fgets(line, sizeof(line), file) == NULL) {
-        fatal_error("le fichier est vide");
+    /* Verification des valeurs avant de les ranger dans les petits types */
+    if (annee < ANNEE_MIN || annee > ANNEE_MAX) {
+        erreurLigne("year invalide (entre 2005 et 2024 attendu)");
     }
-    line_number = 1;
-    remove_newline(line);
-
-    /* On ignore un eventuel BOM UTF-8 (3 octets speciaux au debut de certains fichiers) */
-    header = line;
-    if ((unsigned char)header[0] == 0xEF && (unsigned char)header[1] == 0xBB
-        && (unsigned char)header[2] == 0xBF) {
-        header = header + 3;
+    if (idAccident < 0) {
+        erreurLigne("collision_id invalide");
     }
-    if (strcmp(header, EXPECTED_HEADER) != 0) {
-        fatal_error("en-tete invalide, attendu : "
-                    "year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose");
-    }
-    return file;
-}
-
-int csv_read_row(FILE *file, CsvRow *row)
-{
-    char line[LINE_SIZE];
-    char *fields[NB_FIELDS];
-    unsigned long value;
-    int length, i;
-
-    /* On lit jusqu'a trouver une ligne non vide */
-    while (1) {
-        if (fgets(line, sizeof(line), file) == NULL) {
-            if (ferror(file)) {
-                fatal_error("erreur de lecture du fichier");
-            }
-            if (data_rows == 0) {
-                fatal_error("le fichier ne contient aucune donnee");
-            }
-            return 0;                   /* fin du fichier */
-        }
-        line_number++;
-
-        /* Pas de '\n' et pas la fin du fichier : la ligne depasse le buffer */
-        if (strchr(line, '\n') == NULL && !feof(file)) {
-            line_error("ligne trop longue (fichier invalide)");
-        }
-        remove_newline(line);
-        if (line[0] != '\0') {
-            break;
-        }
+    if (naissance < 0 || naissance > 9999) {
+        erreurLigne("birth_year invalide");
     }
 
-    split_fields(line, fields);
+    /* Valeurs inconnues ou non relevees : on les range a 0 */
+    if (place < 0 || place > 99)     place = 0;
+    if (typeUsager < 1 || typeUsager > 3) typeUsager = 0;
+    if (gravite < 1 || gravite > 4)  gravite = 0;
+    if (genre < 1 || genre > 2)      genre = 0;
+    if (trajet < 0 || trajet > 99)   trajet = 0;
 
-    /* year */
-    value = read_number(fields[0], 9999, "year");
-    if (value < YEAR_MIN || value > YEAR_MAX) {
-        line_error("colonne year invalide (valeur entre 2005 et 2024 attendue)");
-    }
-    row->year = (uint16_t)value;
-
-    /* collision_id */
-    row->collision_id = (uint32_t)read_number(fields[1], MAX_COLLISION_ID, "collision_id");
-
-    /* vehicle_id : 1 a 3 caracteres (lettres ou chiffres) */
-    length = (int)strlen(fields[2]);
-    if (length == 0 || length >= VEHICLE_ID_SIZE) {
-        line_error("colonne vehicle_id invalide (1 a 3 caracteres)");
-    }
-    for (i = 0; i < length; i++) {
-        if (!isalnum((unsigned char)fields[2][i])) {
-            line_error("colonne vehicle_id invalide (caractere interdit)");
-        }
-    }
-    strcpy(row->vehicle_id, fields[2]);
-
-    /* location */
-    row->location = (uint8_t)read_number(fields[3], 255, "location");
-
-    /* user_type : une valeur inconnue devient 0 */
-    value = read_number(fields[4], 255, "user_type");
-    row->user_type = (value <= USER_PEDESTRIAN) ? (uint8_t)value : USER_UNKNOWN;
-
-    /* severity : une valeur inconnue devient 0 */
-    value = read_number(fields[5], 255, "severity");
-    row->severity = (value <= SEVERITY_LIGHT) ? (uint8_t)value : SEVERITY_UNKNOWN;
-
-    /* gender : "autre si non releve" donc inconnu = 0 */
-    value = read_number(fields[6], 255, "gender");
-    row->gender = (value <= GENDER_FEMALE) ? (uint8_t)value : GENDER_UNKNOWN;
-
-    /* birth_year */
-    row->birth_year = (uint16_t)read_number(fields[7], 9999, "birth_year");
-
-    /* purpose : -1 ou 0 = non renseigne (on stocke 0), au dela de 99 on limite a 99 */
-    if (fields[8][0] == '-') {
-        read_number(fields[8] + 1, 1000000, "purpose");   /* on verifie juste que c'est un nombre */
-        row->purpose = 0;
-    } else {
-        value = read_number(fields[8], 1000000, "purpose");
-        row->purpose = (value > 99) ? 99 : (uint8_t)value;
-    }
-
-    data_rows++;
+    /* Remplissage de la structure */
+    l->annee = annee;
+    l->idAccident = idAccident;
+    strcpy(l->idVehicule, idVehicule);
+    l->place = place;
+    l->typeUsager = typeUsager;
+    l->gravite = gravite;
+    l->genre = genre;
+    l->anneeNaissance = naissance;
+    l->trajet = trajet;
     return 1;
 }
