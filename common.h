@@ -1,57 +1,33 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#include <stdint.h>
+/* Valeurs possibles des colonnes (0 = inconnu / non renseigne) */
+#define USAGER_CONDUCTEUR 1
+#define USAGER_PASSAGER   2
+#define USAGER_PIETON     3
 
-/* Plage d'annees geree par le programme (donnees de 2005 a 2024) */
-#define YEAR_MIN 2005
-#define YEAR_MAX 2024
-#define YEAR_COUNT (YEAR_MAX - YEAR_MIN + 1)
+#define GRAVITE_INDEMNE 1
+#define GRAVITE_TUE     2
+#define GRAVITE_GRAVE   3
+#define GRAVITE_LEGER   4
 
-/* Limites des donnees lues dans le fichier */
-#define MAX_COLLISION_ID 99999999UL   /* 8 chiffres maximum */
-#define MAX_AGE 150                   /* au dela, l'age est considere inconnu */
-#define AGE_UNKNOWN 255
-#define VEHICLE_ID_SIZE 4             /* 3 caracteres + '\0' */
+#define GENRE_MASCULIN 1
+#define GENRE_FEMININ  2
 
-/* Types d'usagers (colonne user_type), 0 = inconnu */
-enum UserType {
-    USER_UNKNOWN = 0,
-    USER_DRIVER = 1,
-    USER_PASSENGER = 2,
-    USER_PEDESTRIAN = 3
-};
+/* Age : on suppose qu'au dela de 120 ans la donnee est fausse */
+#define AGE_MAX     120
+#define AGE_INCONNU 255
 
-/* Gravites (colonne severity), 0 = inconnue */
-enum Severity {
-    SEVERITY_UNKNOWN = 0,
-    SEVERITY_UNHURT = 1,
-    SEVERITY_KILLED = 2,
-    SEVERITY_SERIOUS = 3,
-    SEVERITY_LIGHT = 4
-};
+/* Affiche un message d'erreur et arrete le programme */
+void erreurFatale(char* message);
 
-/* Genres (colonne gender), 0 = non releve */
-enum Gender {
-    GENDER_UNKNOWN = 0,
-    GENDER_MALE = 1,
-    GENDER_FEMALE = 2
-};
+/* Age de la victime lors de l'accident (AGE_INCONNU si la donnee est invalide) */
+unsigned char calculerAge(unsigned short annee, unsigned short anneeNaissance);
 
-/* Emplacements (colonne location) utiles pour le programme */
-#define LOCATION_DRIVER 1
-#define LOCATION_FRONT_PASSENGER 2
-
-/* Affiche un message d'erreur sur stderr puis arrete le programme */
-void fatal_error(const char *message);
-
-/* Calcule l'age lors de l'accident, renvoie AGE_UNKNOWN si impossible */
-uint8_t compute_age(uint16_t year, uint16_t birth_year);
-
-/* Textes affiches a l'utilisateur */
-const char *user_type_label(uint8_t user_type);
-const char *gender_label(uint8_t gender);
-const char *severity_label(uint8_t severity);
-const char *purpose_label(uint8_t purpose);
+/* Textes a afficher pour chaque valeur */
+char* libelleUsager(unsigned char typeUsager);
+char* libelleGenre(unsigned char genre);
+char* libelleGravite(unsigned char gravite);
+char* libelleTrajet(unsigned char trajet);
 
 #endif
