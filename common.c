@@ -3,13 +3,13 @@
 #include "common.h"
 
 /* Affiche l'erreur et quitte (pas besoin de liberer la memoire ici) */
-void erreurFatale(char* message)
+void erreur(char* message)
 {
-    printf("\n[ERREUR] %s\n", message);
+    fprintf(stderr, "\n [ERREUR] %s\n", message);
     exit(1);
 }
 
-unsigned char calculerAge(unsigned short annee, unsigned short anneeNaissance)
+int calculerAge(int annee, int anneeNaissance)
 {
     int age;
 
@@ -22,10 +22,10 @@ unsigned char calculerAge(unsigned short annee, unsigned short anneeNaissance)
     if (age > AGE_MAX) {
         return AGE_INCONNU;
     }
-    return (unsigned char)age;
+    return age;
 }
 
-char* libelleUsager(unsigned char typeUsager)
+char* libelleUsager(int typeUsager)
 {
     if (typeUsager == USAGER_CONDUCTEUR) {
         return "Conducteur";
@@ -39,7 +39,7 @@ char* libelleUsager(unsigned char typeUsager)
     return "Usager inconnu";
 }
 
-char* libelleGenre(unsigned char genre)
+char* libelleGenre(int genre)
 {
     if (genre == GENRE_MASCULIN) {
         return "Homme";
@@ -50,7 +50,7 @@ char* libelleGenre(unsigned char genre)
     return "Genre non releve";
 }
 
-char* libelleGravite(unsigned char gravite)
+char* libelleGravite(int gravite)
 {
     if (gravite == GRAVITE_INDEMNE) {
         return "Indemne";
@@ -67,7 +67,7 @@ char* libelleGravite(unsigned char gravite)
     return "Gravite non renseignee";
 }
 
-char* libelleTrajet(unsigned char trajet)
+char* libelleTrajet(int trajet)
 {
     if (trajet == 0) {
         return "Non renseigne";
