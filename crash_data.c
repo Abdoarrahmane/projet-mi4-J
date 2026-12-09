@@ -5,7 +5,6 @@
 #include "common.h"
 #include "ui.h"
 
-/* Affiche le recapitulatif d'un accident : vehicules puis victimes de chaque vehicule */
 void afficherAccident(Arbre *accident)
 {
     Vehicule *v;
@@ -15,7 +14,6 @@ void afficherAccident(Arbre *accident)
     int annee = (int)(accident->elmt / 100000000LL);
     int id = (int)(accident->elmt % 100000000LL);
 
-    /* On compte d'abord les vehicules et les victimes */
     for (v = accident->vehicules; v != NULL; v = v->suivant) {
         nbVehicules++;
         for (victime = v->victimes; victime != NULL; victime = victime->suivant) {
@@ -45,13 +43,13 @@ void afficherAccident(Arbre *accident)
 
 void modeCrashData(char *chemin)
 {
-    Arbre *racine = NULL;           /* racine de l'AVL */
+    Arbre *racine = NULL;           
     Arbre *accident;
     Vehicule *v;
     FILE *fichier;
     Ligne l;
     long long cle;
-    int h;                          /* variation de hauteur, demandee par insertionAVL */
+    int h;                          
     unsigned long nbAccidents = 0;
     long annee, id;
 
@@ -67,15 +65,12 @@ void modeCrashData(char *chemin)
             nbAccidents++;
         }
 
-        /* 2) On recupere le vehicule dans la liste de l'accident (cree s'il n'existe pas) */
         v = obtenirVehicule(accident, l.idVehicule);
 
-        /* Le trajet est donne sur chaque ligne : on garde celui du conducteur en priorite */
         if (l.trajet != 0 && (v->trajet == 0 || l.typeUsager == USAGER_CONDUCTEUR)) {
             v->trajet = l.trajet;
         }
 
-        /* 3) On ajoute la victime a la liste du vehicule */
         ajouterVictime(v, calculerAge(l.annee, l.anneeNaissance), l.typeUsager, l.genre, l.gravite);
     }
     fclose(fichier);
