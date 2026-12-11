@@ -5,11 +5,11 @@
 /* Affiche l'erreur et quitte (pas besoin de liberer la memoire ici) */
 void erreur(char* message)
 {
-    fprintf(stderr, "\n [ERREUR] %s\n", message);
+    fprintf(stderr, "\n[ERREUR] %s\n", message);
     exit(1);
 }
 
-int calculerAge(int annee, int anneeNaissance)
+unsigned char calculerAge(int annee, int anneeNaissance)
 {
     int age;
 
@@ -22,7 +22,7 @@ int calculerAge(int annee, int anneeNaissance)
     if (age > AGE_MAX) {
         return AGE_INCONNU;
     }
-    return age;
+    return (unsigned char)age;
 }
 
 char* libelleUsager(int typeUsager)
@@ -41,10 +41,10 @@ char* libelleUsager(int typeUsager)
 
 char* libelleGenre(int genre)
 {
-    if (genre == GENRE_MASCULIN) {
+    if (genre == GENRE_HOMME) {
         return "Homme";
     }
-    if (genre == GENRE_FEMININ) {
+    if (genre == GENRE_FEMME) {
         return "Femme";
     }
     return "Genre non releve";
