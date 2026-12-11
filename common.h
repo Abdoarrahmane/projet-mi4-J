@@ -10,8 +10,8 @@
 
 #define ID_COLLISION_MAX 99999999 /* 8 chiffres maximum */
 #define AGE_MAX     150  /* au dela, l'age est considere inconnu */
-#define AGE_INCONNU     255 
-#define TAILLE_ID_VEHICULE 4 /* 3 caracteres +'/0' */
+#define AGE_INCONNU     255
+#define TAILLE_ID_VEHICULE 4 /* 3 caracteres + '\0' */
 
 
 /*Types d'usagers (colonne user_type), 0 = inconnu */
