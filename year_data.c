@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "year_data.h"
+#include "csv_reader.h"
 #include "common.h"
 
 /* Met toutes les cases du tableau a 0 */
@@ -32,10 +33,10 @@ void remplirStats(StatAnnee stats[], char* nomFichier)
     while (lireLigne(f, &l)) {
         indice = l.annee - ANNEE_MIN;       /* 2005 -> case 0, 2024 -> case 19 */
 
-        if (premiereLigne || l.annee != anneePrec || l.idAccident != idPrec) {
+        if (premiereLigne || l.annee != anneePrec || l.idCollision != idPrec) {
             stats[indice].nbAccidents++;
             anneePrec = l.annee;
-            idPrec = l.idAccident;
+            idPrec = l.idCollision;
             premiereLigne = 0;
         }
         stats[indice].nbVictimes++;
@@ -84,7 +85,7 @@ int lireChoix(void)
     return choix;
 }
 
-void lancerYearData(char* nomFichier)
+void modeYearData(char* nomFichier)
 {
     StatAnnee stats[NB_ANNEES];     /* tableau statique : une case par annee */
     int choix;
