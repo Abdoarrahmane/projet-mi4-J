@@ -1,10 +1,7 @@
 #ifndef YEAR_DATA_H
 #define YEAR_DATA_H
 
-#include "csv.h"
-
-/* Nombre d'annees traitees (2005 a 2024 comprises) = 20 cases */
-#define NB_ANNEES (ANNEE_MAX - ANNEE_MIN + 1)
+#include "common.h"
 
 /* Statistiques d'une annee */
 typedef struct
@@ -16,6 +13,6 @@ typedef struct
 } StatAnnee;
 
 /* Mode YEAR_DATA : lit le fichier, puis affiche un menu pour consulter les annees */
-void lancerYearData(char* nomFichier);
+void modeYearData(char* nomFichier);
 
 #endif
