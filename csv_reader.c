@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "csv.h"
+#include "csv_reader.h"
 
 #define TAILLE_LIGNE 256
 #define ENTETE "year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose"
@@ -48,7 +48,7 @@ int lireLigne(FILE* f, Ligne* l)
 {
     char texte[TAILLE_LIGNE];
     char idVehicule[4];
-    int annee, idAccident, place, typeUsager, gravite, genre, naissance, trajet;
+    int annee, idCollision, place, typeUsager, gravite, genre, naissance, trajet;
 
     /* On lit une ligne, en sautant les lignes vides */
     do {
@@ -61,7 +61,7 @@ int lireLigne(FILE* f, Ligne* l)
     /* sscanf = comme scanf, mais on lit dans un texte au lieu du clavier.
        Il retourne le nombre de valeurs lues : on en attend 9. */
     if (sscanf(texte, "%d;%d;%3[^;];%d;%d;%d;%d;%d;%d",
-               &annee, &idAccident, idVehicule, &place, &typeUsager,
+               &annee, &idCollision, idVehicule, &place, &typeUsager,
                &gravite, &genre, &naissance, &trajet) != 9) {
         erreurLigne("ligne mal formee (9 colonnes attendues)");
     }
@@ -70,7 +70,7 @@ int lireLigne(FILE* f, Ligne* l)
     if (annee < ANNEE_MIN || annee > ANNEE_MAX) {
         erreurLigne("year invalide (entre 2005 et 2024 attendu)");
     }
-    if (idAccident < 0) {
+    if (idCollision < 0 || idCollision > ID_COLLISION_MAX) {
         erreurLigne("collision_id invalide");
     }
     if (naissance < 0 || naissance > 9999) {
@@ -86,7 +86,7 @@ int lireLigne(FILE* f, Ligne* l)
 
     /* Remplissage de la structure */
     l->annee = annee;
-    l->idAccident = idAccident;
+    l->idCollision = idCollision;
     strcpy(l->idVehicule, idVehicule);
     l->place = place;
     l->typeUsager = typeUsager;
