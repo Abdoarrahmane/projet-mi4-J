@@ -162,7 +162,7 @@ unsigned long remplirValeurs(ChainonAge *pliste, Vue *vue,
                             total += nombre;
                         }
                     } else {
-                        if (type == USAGER_INCONNU) {
+                        if (type == USAGER_INCONNUE) {
                             *ignores += nombre;
                         } else {
                             valeurs[tranche][type - 1] += nombre;
