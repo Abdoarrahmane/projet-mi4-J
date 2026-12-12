@@ -5,7 +5,7 @@ EXEC = crashTech
 
 # Fichiers a compiler. Ajouter ici les nouveaux modules, par exemple :
 #   age_data.c crash_avl.c crash_data.c ui.c
-SOURCES = main.c common.c csv_reader.c year_data.c
+SOURCES = main.c common.c year_data.c age_data.c crash_avl.c crash_data.c ui.c
 OBJETS = $(SOURCES:.c=.o)
 
 all: $(EXEC)
