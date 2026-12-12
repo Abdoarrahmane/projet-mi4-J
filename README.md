@@ -1,4 +1,3 @@
-# Projet-mi4-J
 # Crash Tech
 
 Projet C de préING2 (CY Tech, 2026-2027) : statistiques sur les accidents de la route
@@ -113,14 +112,15 @@ Le code est découpé en modules (un `.c` et un `.h` par module) :
 | `common.c/.h`      | constantes, erreurs, calcul de l'âge, libellés              |
 | `csv_reader.c/.h`  | ouverture et lecture du fichier CSV, ligne par ligne        |
 | `ui.c/.h`          | affichage des titres et saisie sécurisée des nombres        |
-| `year_data.c/.h`   | mode YEAR_DATA (tableau statique de 20 années)              |
+| `year_data.c/.h`   | mode YEAR_DATA (tableau statique de 20 années + AVL des accidents déjà comptés)|
 | `age_data.c/.h`    | mode AGE_DATA (liste chaînée triée, un chaînon par âge)     |
 | `crash_avl.c/.h`   | AVL des accidents, listes chaînées des véhicules et victimes |
 | `crash_data.c/.h`  | mode CRASH_DATA (recherche dans l'AVL)                      |
 
 ## Structures de données
 
-- **YEAR_DATA** : tableau statique de 20 cases (une par année).
+- **YEAR_DATA** : tableau statique de 20 cases (une par année). Un AVL retient les accidents
+  déjà comptés, pour compter chaque accident une seule fois même si ses lignes ne se suivent pas.
 - **AGE_DATA** : liste chaînée triée par âge croissant.
 - **CRASH_DATA** : AVL dont chaque noeud est un accident (clé = année suivie du `collision_id`,
   par exemple `200500000001`). Chaque noeud contient une liste chaînée de véhicules, et
@@ -130,9 +130,6 @@ La mémoire allouée dynamiquement est libérée avant la fin du programme
 (sauf en cas d'erreur fatale, où le programme s'arrête directement).
 
 ## Limites connues
-
-- En mode YEAR_DATA, les lignes d'un même accident doivent se suivre dans le fichier
-  (c'est le cas du fichier fourni).
 - Un fichier contenant seulement l'en-tête, sans aucune donnée, n'est pas refusé.
 - Une ligne contenant plus de 9 colonnes n'est pas détectée.
 - En mode CRASH_DATA, tous les accidents sont chargés en mémoire : le chargement du
@@ -140,4 +137,4 @@ La mémoire allouée dynamiquement est libérée avant la fin du programme
 
 ## Auteurs
 
-Projet réalisé en trinôme : Abdoarrahmane, bkamil916 et Ttiliass (pseudos GitHub).
+Projet réalisé en trinôme : Abdoarrahmane, Kamil et Iliass.
