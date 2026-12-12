@@ -2,6 +2,7 @@
 #include "year_data.h"
 #include "csv_reader.h"
 #include "common.h"
+#include "crash_avl.h"
 
 /* Met toutes les cases du tableau a 0 */
 void initialiserStats(StatAnnee stats[])
@@ -18,31 +19,33 @@ void initialiserStats(StatAnnee stats[])
 }
 
 /* Lit tout le fichier et remplit le tableau (une case par annee).
-   Une ligne = une victime. Les lignes d'un meme accident se suivent dans le fichier :
-   on compte donc un nouvel accident quand (annee, idAccident) change. */
+   Une ligne = une victime, mais un accident peut avoir plusieurs lignes, et elles ne se
+   suivent pas forcement dans le fichier. Pour compter chaque accident une seule fois,
+   on garde les accidents deja vus dans un AVL (on utilise l'AVL de crash_avl.c). */
 void remplirStats(StatAnnee stats[], char* nomFichier)
 {
     FILE* f;
     Ligne l;
-    int premiereLigne = 1;
-    unsigned short anneePrec = 0;
-    unsigned int idPrec = 0;
+    Arbre* dejaVus = NULL;      /* AVL des accidents deja comptes */
+    long long cle;
+    int h;                      /* variation de hauteur, demandee par insertionAVL */
     int indice;
 
     f = ouvrirCsv(nomFichier);
     while (lireLigne(f, &l)) {
         indice = l.annee - ANNEE_MIN;       /* 2005 -> case 0, 2024 -> case 19 */
 
-        if (premiereLigne || l.annee != anneePrec || l.idCollision != idPrec) {
+        /* Accident jamais vu : on le compte et on l'ajoute dans l'AVL */
+        cle = creerCle(l.annee, l.idCollision);
+        if (recherche(dejaVus, cle) == NULL) {
+            dejaVus = insertionAVL(dejaVus, cle, &h);
             stats[indice].nbAccidents++;
-            anneePrec = l.annee;
-            idPrec = l.idCollision;
-            premiereLigne = 0;
         }
         stats[indice].nbVictimes++;
         stats[indice].nbGravite[l.gravite]++;
     }
     fclose(f);
+    libererArbre(dejaVus);      /* on libere toute la memoire de l'AVL */
 }
 
 /* Affiche les statistiques d'une annee */
