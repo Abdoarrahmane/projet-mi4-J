@@ -2,10 +2,8 @@
 #include <string.h>
 #include "common.h"
 #include "year_data.h"
-/* A decommenter quand ces modules seront dans le projet :
 #include "age_data.h"
 #include "crash_data.h"
-*/
 
 /* Explique comment lancer le programme */
 void afficherUtilisation(char* programme)
@@ -28,11 +26,9 @@ int main(int argc, char* argv[])
     if (strcmp(argv[1], "YEAR_DATA") == 0) {
         modeYearData(argv[2]);
     } else if (strcmp(argv[1], "AGE_DATA") == 0) {
-        /* modeAgeData(argv[2]);   <- a decommenter */
-        erreur("le mode AGE_DATA n'est pas encore disponible");
+        modeAgeData(argv[2]);
     } else if (strcmp(argv[1], "CRASH_DATA") == 0) {
-        /* modeCrashData(argv[2]); <- a decommenter */
-        erreur("le mode CRASH_DATA n'est pas encore disponible");
+        modeCrashData(argv[2]);
     } else {
         afficherUtilisation(argv[0]);
         erreur("mode inconnu (modes possibles : YEAR_DATA, AGE_DATA, CRASH_DATA)");
