@@ -1,9 +1,8 @@
 #include <stdio.h>
-#include <string.h>
 #include "ui.h"
 
 #define LARGEUR_TITRE 56
-#define TAILLE_SAISIE 64
+#define TAILLE_SAISIE 100
 
 void afficherTitre(char *titre)
 {
@@ -25,24 +24,14 @@ int lireNombre(char *question, long min, long max, long *valeur)
     char saisie[TAILLE_SAISIE];
     char reste;
     long nombre;
-    int c;
 
     while (1) {
         printf("%s", question);
-        fflush(stdout);
 
-        /* fgets lit au maximum TAILLE_SAISIE - 1 caracteres : pas de depassement possible */
+        /* fgets lit une ligne (au maximum TAILLE_SAISIE - 1 caracteres) */
         if (fgets(saisie, TAILLE_SAISIE, stdin) == NULL) {
             printf("\n");
             return SAISIE_QUITTER;          /* fin de la saisie (Ctrl+D) */
-        }
-
-        /* Si la ligne n'a pas de '\n', elle etait trop longue : on vide le reste */
-        if (strchr(saisie, '\n') == NULL) {
-            c = getchar();
-            while (c != '\n' && c != EOF) {
-                c = getchar();
-            }
         }
 
         /* 'q' (ou 'Q') seul sur la ligne = quitter */
@@ -51,7 +40,7 @@ int lireNombre(char *question, long min, long max, long *valeur)
         }
 
         /* sscanf renvoie 1 si on a lu un nombre et rien d'autre derriere
-           (si il y avait des lettres apres, %c en lirait une et renverrait 2) */
+           (s'il y avait des lettres apres, %c en lirait une et renverrait 2) */
         if (sscanf(saisie, "%ld %c", &nombre, &reste) == 1 && nombre >= min && nombre <= max) {
             *valeur = nombre;
             return SAISIE_OK;
